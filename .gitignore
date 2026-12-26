@@ -1,0 +1,13 @@
+# Local device access and deployment settings
+/copy-code.cmd
+/access.key
+*.key
+*.pem
+.env*
+.ssh/
+# Build outputs and local files
+/control-box
+*.o
+*.log
+*.tar
+*.zip

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>i.MX6ULL MINI · 设备控制台</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiniBox V3 · 设备控制台</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--a:#45f4c3;--dim:#92abbb;--line:#253541}
@@ -19,17 +19,37 @@ svg.chart{width:100%;height:112px;display:block;margin:14px 0 6px;background:rep
 footer{margin-top:12px}.controls{display:flex;gap:7px;margin:14px 0}.controls button{padding:10px 4px}.rule{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 #events{max-height:300px;overflow:auto}article{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}article :last-child{text-align:right}article span{font-family:monospace;color:#bde9df}#notice{margin-bottom:12px}
 @media(max-width:780px){.grid{grid-template-columns:100%;gap:10px;margin-bottom:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:15px}main{padding-top:17px}.brand{font-size:15px;gap:7px}header button{padding:7px 10px}header .row{gap:6px}small,footer{font-size:12px}h1{margin:22px 0 12px;font-size:23px}}
+nav,.segment{display:flex;gap:4px;background:#08131c;border:1px solid var(--line);padding:5px;border-radius:14px}nav{margin:24px 0 18px}nav button,.segment button{background:none;border-color:transparent;color:var(--dim);padding:9px}button[aria-pressed=true]{color:var(--a);background:#163b38;border-color:#276258}h1{margin:12px 0 18px}header button,#alarm,#csv{flex:none}#notice:not(:empty){position:sticky;top:8px;z-index:2;background:#182c39;padding:12px;border-radius:10px;box-shadow:0 5px 16px #0005}
+.stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.stack .grid,.stack h1{margin:0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tile{background:#0a151e;border:1px solid var(--line);border-radius:13px;padding:14px;overflow-wrap:anywhere}.tile b{font-size:clamp(18px,2.4vw,26px)}.scroll{overflow:auto;max-height:340px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}th,td{padding:10px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#162835;color:var(--dim);font-size:12px}td:first-child,th:first-child{text-align:left}#trend svg{display:block;width:100%;height:180px}#trend{margin:18px 0 8px}#legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px}.event{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.event small{white-space:nowrap}
+#add,dialog form{background:none;border:0;box-shadow:none;width:100%;padding:0}#add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}#add input{margin-bottom:0}#devices:empty,.warn:empty{display:none}.device{overflow-wrap:anywhere}.device h2{margin-bottom:8px}.device .row{margin-top:14px}.danger{color:#ffa38e}dialog{background:#132330;color:inherit;border:1px solid #395667;border-radius:18px;padding:24px;width:min(440px,94%)}dialog::backdrop{background:#02080dcc}#days{display:flex;gap:5px;margin:10px 0 18px}#days label{flex:1;text-align:center;background:#09141d;padding:8px 0;border-radius:8px}#days input{width:17px;height:17px;margin:6px auto;accent-color:var(--a)}dialog button[type=button]{background:#1c2d3b;color:inherit}dialog button{padding:10px}p{margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:780px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stack{gap:10px}.tile{padding:10px}nav{margin:16px 0}nav button,.segment button{padding:9px 5px}#add{grid-template-columns:100%}.event{gap:8px}.event small{white-space:normal}dialog{padding:16px}dialog button{padding:9px 5px}}
 </style></head><body>
-<div id="gate"><form id="login"><div class="brand" id="logo"><i><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M1 15h6l4-10 6 18 4-12 2 4h4"/></svg></i>i.MX6ULL MINI</div><h1>登录设备控制台</h1><label>访问码<input required type="password" id="code" autocomplete="current-password" placeholder="请输入设备访问码"></label><button id="enter">连接设备 →</button><p id="hint" role="status">访问码仅保存在当前会话中</p></form></div>
+<div id="gate"><form id="login"><div class="brand" id="logo"><i><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M1 15h6l4-10 6 18 4-12 2 4h4"/></svg></i>MiniBox V3</div><h1>登录设备控制台</h1><label>访问码<input required type="password" id="code" autocomplete="current-password" placeholder="请输入设备访问码"></label><button id="enter">连接设备 →</button><p id="hint" role="status">访问码仅保存在当前会话中</p></form></div>
 <main hidden id="panel"><header><div id="brand"></div><div class="row"><small id="status"></small><button id="exit">退出</button></div></header>
-<div class="row"><h1>设备概览</h1><small>运行时长　<em id="uptime"></em></small></div><div id="notice" role="status" class="warn"></div>
+<nav aria-label="控制台"><button data-page="home">概览</button><button data-page="quality">网络质量</button><button data-page="wol">远程开机</button></nav>
+<div id="notice" role="status"></div><p id="clockError" class="warn"></p><p id="netError" role="alert" class="warn"></p>
+<div id="home"><div class="row"><h1>设备概览</h1><small>运行时长　<em id="uptime"></em></small></div>
 <div class="grid stats"><section><small>CPU 使用率</small><b id="cpu"></b><small id="freq"></small></section><section><small>核心温度</small><b id="temp"></b><small>i.MX6ULL</small></section>
 <section><small>内存占用</small><b id="mem"></b><progress id="memBar"></progress><small id="memInfo"></small></section><section><small>磁盘占用</small><b id="disk"></b><progress id="diskBar"></progress><small id="diskInfo"></small></section></div>
 <div class="grid"><section><h2>网络流量<small id="speed"></small></h2><div class="row"><div>↓ 接收 <strong id="rxRate"></strong></div><div>↑ 发送 <strong id="txRate"></strong></div></div>
 <svg class="chart" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="收发速率趋势"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#45f4c3" stop-opacity=".25"/><stop offset="1" stop-color="#45f4c3" stop-opacity="0"/></linearGradient></defs><polygon id="area" fill="url(#fade)"/><g fill="none" stroke-width="2.5"><polyline id="down" stroke="#45f4c3"/><polyline id="up" stroke="#74bdff"/></g></svg>
 <footer>最近 31 个采样点 · 2 秒更新<small id="ip"></small></footer><footer class="rule"><span id="rx"></span><span id="tx"></span></footer></section>
 <section><h2>外设控制<small id="presses"></small></h2><div class="row">LED 指示灯<em id="light"></em></div><div class="controls" id="led"></div><div class="row">蜂鸣器<em id="beep"></em></div><div class="controls" id="buzz"></div><div class="row rule">板载按键<em id="key"></em></div></section></div>
-<section><h2>操作日志<small>最新在前</small></h2><article><small>启动后时间</small><small>事件</small><small>来源</small></article><div id="events"></div></section></main>
+<section><h2>操作日志<small>最新在前</small></h2><article><small>启动后时间</small><small>事件</small><small>来源</small></article><div id="events"></div></section></div>
+<div hidden id="quality" class="stack">
+<div class="row"><h1>网络质量</h1><small id="sample"></small></div>
+<section><h2><span id="health">正在获取采样…</span><button id="alarm" disabled>蜂鸣报警</button></h2><div class="metrics" id="probes"></div><footer>每 15 秒采样 · 网关及双外网 ICMP / 本地 DNS · 双外网连续 4 次失败判为疑似断网</footer></section>
+<div class="row"><div class="segment"><button data-range="1">近 1 天</button><button data-range="7">近 7 天</button><button data-range="30">近 30 天</button></div><button id="csv" disabled>↓ 下载 CSV</button></div>
+<p id="histError" class="warn" role="status"></p><div class="metrics" id="summary"></div>
+<section><h2>延迟趋势<small>毫秒 · 无数据处断线</small></h2><div id="legend"></div><div id="trend"></div><footer id="axis"></footer></section>
+<section><h2>每日统计<small>北京时间 · 按采样数加权</small></h2><div class="scroll"><table><thead><tr><th>日期</th><th>样本</th><th>可用率</th><th>丢包率</th><th>外网 ms</th><th>抖动 ms</th><th>网关 ms</th><th>DNS ms</th></tr></thead><tbody id="daily"></tbody></table></div></section>
+<section><h2>区间事件<small>设备保留记录 · 北京时间</small></h2><div class="scroll" id="timeline"></div></section></div>
+<div hidden id="wol" class="stack"><div class="row"><h1>远程开机</h1><small id="count"></small></div>
+<section><h2>局域网唤醒 <small id="sync"></small></h2><p>仅限 MiniBox 所在局域网。目标电脑需在 BIOS 和网卡设置中启用 Wake-on-LAN。魔术包发出不代表已开机，防火墙也可能阻止 ICMP 响应。</p><small>定时任务使用北京时间 · 设备状态每 10 秒刷新</small></section>
+<div class="grid" id="devices"></div>
+<section><h2>添加设备<small>最多 6 台 · IP 须与 MiniBox 同网段</small></h2><form id="add"><label>名称<input required maxlength="16" pattern="[A-Za-z0-9_\-]{1,16}" title="1–16 位英文字母、数字、下划线或短横线" placeholder="Windows-PC" id="deviceName"></label><label>MAC 地址<input required maxlength="12" pattern="[0-9a-fA-F]{12}" title="12 位十六进制，不带分隔符" placeholder="001122AABBCC" id="mac"></label><label>IPv4 地址<input required maxlength="15" placeholder="192.168.1.20" id="address"></label><button id="create" disabled>＋ 添加</button></form></section></div>
+<dialog id="editor" aria-labelledby="editTitle"><form id="plan"><h2 id="editTitle"></h2><small>重复日期 · 北京时间</small><div id="days"></div><label>开机时间<input type="time" id="when" required></label><p class="warn" id="planError" role="alert"></p><div class="row"><button type="button" id="cancel">取消</button><button type="button" id="disable">关闭定时</button><button>保存</button></div></form></dialog>
+</main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v;
@@ -48,16 +68,180 @@ function render(s){
  for(const b of $('led').children)b.classList.toggle('active',b.dataset.cmd==='led-'+s.led);
  $('events').replaceChildren(...s.logs.map(l=>{const row=document.createElement('article');for(const v of [duration(l.at),l.action,l.peer]){const cell=document.createElement('span');cell.textContent=v;row.append(cell)}return row}));if(!s.logs.length)text('events','暂无记录');
 }
-function logout(msg=''){clearInterval(session?.timer);session=null;sessionStorage.clear();series=[];$('panel').hidden=true;$('gate').hidden=false;$('code').value='';$('enter').disabled=false;text('hint',msg);text('notice','');$('code').focus()}
+const all=q=>[...document.querySelectorAll(q)], now=()=>Math.floor(Date.now()/1000);
+function el(tag,value='',cls=''){const e=document.createElement(tag);e.textContent=value;e.className=cls;return e}
+function stamp(t){const d=new Date((t+28800)*1000);return t>0&&Number.isFinite(+d)?d.toISOString().slice(0,19).replace('T',' '):'—'}
+function note(msg,error=false){text('notice',msg);$('notice').className=error?'warn':'ok'}
+function logout(msg='访问码仅保存在当前会话中'){
+ const c=session;session=null;
+ if(c){c.timers.forEach(clearInterval);clearInterval(c.minute);for(const a of c.jobs.values())a.abort();c.key=''}
+ try{sessionStorage.removeItem('box')}catch{}
+ series=[];$('editor').close();$('panel').hidden=true;$('gate').hidden=false;
+ for(const f of ['login','add','plan'])$(f).reset();
+ for(const id of 'events notice netError clockError histError probes sample devices count sync summary trend axis daily timeline editTitle planError ip'.split(' '))text(id,'');
+ text('health','正在获取采样…');text('alarm','蜂鸣报警');$('alarm').removeAttribute('aria-pressed');$('csv').disabled=true;
+ for(const id of ['area','down','up'])$(id).removeAttribute('points');
+ $('enter').disabled=false;text('hint',msg);$('code').focus()
+}
 $('exit').onclick=()=>logout();
-async function request(ctx,path){const r=await fetch('/api/'+path,{method:path==='state'?'GET':'POST',headers:{'X-Box-Key':ctx.key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});if(session!==ctx)return;if(r.status===401){logout('访问码无效或已失效，请重新登录');return}if(r.status!==200)throw Error();return path==='state'?r.json():true}
-async function refresh(ctx){if(ctx.loading||ctx.busy)return;ctx.loading=true;
- try{const s=await request(ctx,'state');if(session!==ctx)return;render(s);if(!ctx.timer){sessionStorage.setItem('box',ctx.key);$('code').value='';$('gate').hidden=true;$('panel').hidden=false;ctx.timer=setInterval(()=>refresh(ctx),2000);lock(false)}text('status','● 在线');$('status').className='ok'}
- catch{if(session!==ctx)return;if(!ctx.timer)return logout('连接失败，请检查设备和访问码');text('status','● 数据过期');$('status').className='warn'}
- finally{ctx.loading=false;if(ctx.pending&&session===ctx){ctx.pending=false;refresh(ctx)}}}
-function lock(flag){document.querySelectorAll('.controls button').forEach(b=>b.disabled=flag)}
-async function send(cmd){const ctx=session;ctx.busy=true;lock(true);text('notice','');try{if(await request(ctx,cmd)){ctx.busy=false;if(ctx.loading)ctx.pending=true;else await refresh(ctx)}}catch{if(ctx===session)text('notice','操作未确认，请检查设备状态')}finally{if(ctx===session){ctx.busy=false;lock(false)}}}
+// Each channel owns its latest request, including JSON decoding.
+async function call(c,slot,path,apply,fail,post=false){
+ if(c!==session)return;
+ c.jobs.get(slot)?.abort();const a=new AbortController();c.jobs.set(slot,a);
+ const current=()=>session===c&&c.jobs.get(slot)===a;
+ const timer=setTimeout(()=>a.abort(),8000);
+ try{
+  const r=await fetch('/api/'+path,{method:post?'POST':'GET',headers:{'X-Box-Key':c.key},cache:'no-store',redirect:'error',signal:a.signal});
+  if(!current())return;
+  if(r.status===401)return logout('访问码无效或已失效，请重新登录');
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const data=post?null:await r.json();if(current())apply(data)
+ }catch(e){if(current())fail(e.message.startsWith('HTTP ')?e.message:'连接超时或响应异常')}
+ finally{clearTimeout(timer);if(current())c.jobs.delete(slot)}
+}
+function lock(c){
+ for(const b of all('.controls button,#add input'))b.disabled=!!c.busy;
+ for(const b of all('#devices button,#alarm,#create'))b.disabled=!!c.busy||!c.fresh;
+ if(c.net?.devices.length>=6)$('create').disabled=true
+}
+function poll(c,key,force=false){
+ if(session!==c||c.busy||(!force&&c.jobs.has(key)))return;
+ call(c,key,key,data=>{
+  if(key==='network'){showNet(c,data);c.net=data;c.fresh=true;text('netError','');lock(c);return}
+  render(data);text('status','● 在线');$('status').className='ok';
+  if(c.ready)return;c.ready=true;
+  try{sessionStorage.setItem('box',c.key)}catch{}
+  $('code').value='';$('gate').hidden=true;$('panel').hidden=false;page(c,'home');lock(c);
+  c.timers.push(setInterval(()=>poll(c,'state'),2000));
+  call(c,'clock','clock/'+now(),()=>{},err=>text('clockError','应用校时失败，请核对定时任务 · '+err),true).then(()=>{
+   if(c!==session)return;poll(c,'network');c.timers.push(setInterval(()=>poll(c,'network'),10000))
+  })
+ },err=>{
+  if(!c.ready)return logout('连接失败，请检查设备和访问码');
+  if(key==='network'){c.fresh=false;lock(c);text('netError','网络与设备状态未更新，10 秒后重试 · '+err)}
+  else{text('status','● 数据过期');$('status').className='warn'}
+ })
+}
+async function send(path,msg='',done){
+ const c=session;if(!c?.ready||c.busy)return;
+ const key=/^(led|beep)-/.test(path)?'state':'network';if(key==='network'&&!c.fresh)return;
+ c.busy=true;lock(c);note('正在提交…');
+ c.jobs.get(key)?.abort();c.jobs.delete(key);
+ await call(c,'write',path,()=>{note(msg);done?.()},err=>note('操作未确认 · '+err+'，请核对参数及设备状态',true),true);
+ if(c!==session)return;c.busy=false;if(key==='network')c.fresh=false;lock(c);poll(c,key,true)
+}
+function page(c,id){
+ if(c.page===id)return;c.page=id;clearInterval(c.minute);
+ for(const b of all('[data-page]')){const on=b.dataset.page===id;b.setAttribute('aria-pressed',on);$(b.dataset.page).hidden=!on}
+ if(id==='quality')range(c,c.days);else{c.jobs.get('history')?.abort();c.jobs.delete('history')}
+}
+for(const b of all('[data-page]'))b.onclick=()=>page(session,b.dataset.page);
+for(const b of all('[data-range]'))b.onclick=()=>{if(session.days!==+b.dataset.range)range(session,+b.dataset.range)};
+function tile(label,value,sub,cls=''){const box=el('div','','tile');box.append(el('small',label),el('b',value,cls),el('small',sub));return box}
+const latency=v=>v===-2?'待采样':v<0?'失败':v+' ms';
+function showNet(c,n){
+ if(!Array.isArray(n.events)||!Array.isArray(n.devices)||!n.devices.every(d=>Number.isSafeInteger(d.id)&&d.id>=0))throw Error();
+ const failed=n.a===-1&&n.b===-1,waiting=n.a===-2||n.b===-2;
+ text('health',failed?(n.down>=60?'疑似断网':'双外网未响应')+' · 连续失败 '+n.down+' 秒':waiting?'等待采样':n.a<0||n.b<0?'单线路未响应':'外网可达');
+ $('health').className=failed||n.a<0||n.b<0?'warn':'ok';
+ text('sample','北京时间 '+stamp(n.stamp)+' · 10 秒刷新');
+ $('probes').replaceChildren(...[['网关',n.gw,n.gateway],['外网 A',n.a,'223.5.5.5'],['外网 B',n.b,'119.29.29.29'],['本地 DNS',n.dns,'域名解析']].map(([k,v,s])=>tile(k,latency(v),s,v===-1?'warn':v>=0?'ok':'')));
+ text('alarm','蜂鸣报警 · '+(n.alarm?'已开':'已关'));$('alarm').setAttribute('aria-pressed',!!n.alarm);
+ text('sync',n.synced?'应用时钟已同步':'应用时钟未同步');$('sync').className=n.synced?'ok':'warn';
+ text('count',`已添加 ${n.devices.length} / 6 · PC 探测 ${latency(n.pc)}`);
+ if(JSON.stringify(c.net?.devices)!==JSON.stringify(n.devices))$('devices').replaceChildren(...n.devices.map(card));
+ if(c.page==='quality')timeline(c,n)
+}
+$('alarm').onclick=()=>send(session.net.alarm?'alarm-off':'alarm-on','报警设置已提交');
+const week=[...'一二三四五六日'],hm=m=>duration(m*60).slice(0,5);
+function card(d){
+ const box=el('section','','device'),title=el('h2',d.name),actions=el('div','','row');
+ title.append(el('small',d.online===1?'● 有响应':d.online===0?'○ 未响应':'○ 未知',d.online===1?'ok':''));
+ const days=week.filter((_,i)=>d.days&(1<<i));
+ box.append(title,el('small',d.ip+' · '+d.mac),el('p','定时 · '+(d.minute<0||!days.length?'关闭':(days.length===7?'每天':'周'+days.join('、'))+' '+hm(d.minute))),el('p','上次发送 · '+(d.last?stamp(d.last):'暂无')),actions);
+ function action(label,fn,cls){const b=el('button',label,cls);b.onclick=fn;actions.append(b)}
+ action('唤醒',()=>{if(confirm(`向 ${d.name}（${d.mac}）发送局域网魔术包？发送不代表已开机。`))send('wake/'+d.id,'魔术包已发出，不代表设备已开机。')},'active');
+ action('定时',()=>{
+  session.edit=d;text('editTitle',d.name+' · 定时开机');text('planError','');
+  $('days').replaceChildren(...week.map((v,i)=>{const l=el('label',v),b=el('input');b.type='checkbox';b.checked=!!(d.days&(1<<i));l.append(b);return l}));
+  $('when').value=d.minute<0?'08:00':hm(d.minute);$('editor').showModal()
+ });
+ action('移除',()=>{if(confirm(`移除 ${d.name} 和它的定时任务？`))send('remove/'+d.id,'设备已移除')},'danger');return box
+}
+$('cancel').onclick=()=>$('editor').close();
+function schedule(days,min){
+ const c=session,d=c.edit;
+ if(!c.fresh||c.busy||!c.net.devices.some(v=>v.id===d.id&&v.mac===d.mac&&v.days===d.days&&v.minute===d.minute))return text('planError','状态已变化或过期，请重新打开定时设置');
+ $('editor').close();send(`schedule/${d.id}/${days}/${min}`,'定时设置已提交')
+}
+$('disable').onclick=()=>schedule(0,0);
+$('plan').onsubmit=e=>{e.preventDefault();const mask=all('#days input').reduce((m,b,i)=>m|(Number(b.checked)<<i),0);if(!mask)return text('planError','请至少选择一天');schedule(mask,$('when').valueAsNumber/60000)};
+$('add').onsubmit=e=>{
+ e.preventDefault();const name=$('deviceName').value,mac=$('mac').value,ip=$('address').value,parts=ip.split('.');
+ if(!/^[\w-]{1,16}$/.test(name)||!/^[a-f\d]{12}$/i.test(mac)||parts.length!==4||parts.some(v=>! /^(0|[1-9]\d{0,2})$/.test(v)||+v>255))return note('请检查名称、MAC 和 IPv4 地址格式',true);
+ if(session.net?.devices.length>=6)return note('最多添加 6 台设备',true);
+ send(`add/${name}/${mac}/${ip}`,'已添加设备',()=>$('add').reset())
+};
+function timeline(c,n){
+ const end=n.stamp||now(),list=(n.events||[]).filter(v=>Array.isArray(v)&&v[0]>=end-c.days*86400&&v[0]<=end).sort((a,b)=>b[0]-a[0]);
+ $('timeline').replaceChildren(...list.map(([t,k,v])=>{
+  const row=el('div','','event'),desc={down:'疑似断网',up:`网络恢复 · 中断 ${v} 秒`,wake:`手动唤醒 · 设备 #${v}`,scheduled:`定时唤醒 · 设备 #${v}`,alarm:'蜂鸣报警'};
+  row.append(el('small',stamp(t)),el('span',Object.hasOwn(desc,k)?desc[k]:'其他事件',k==='up'?'ok':k==='down'?'warn':''));return row
+ }));if(!list.length)text('timeline','区间内暂无记录')
+}
+function range(c,days){
+ c.days=days;c.rows=[];$('csv').disabled=true;clearInterval(c.minute);
+ for(const b of all('[data-range]'))b.setAttribute('aria-pressed',+b.dataset.range===days);
+ for(const id of ['summary','trend','daily','axis','timeline'])text(id,'');
+ if(c.net)timeline(c,c.net);text('histError','正在加载历史数据…');
+ const load=()=>call(c,'history','history/'+days,rows=>{
+  if(!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.length===8&&r.every(Number.isFinite)))throw Error();
+  const valid=rows.filter(r=>r[0]>0&&r[1]>0);stats(valid);plot(valid);c.rows=rows;$('csv').disabled=!rows.length;
+  text('histError',valid.length?'':'所选区间暂无样本')
+ },err=>text('histError','历史数据未更新 · '+err+'，一分钟后重试'));
+ load();c.minute=setInterval(load,60000)
+}
+// Availability counts failed pairs; packet loss counts individual probes.
+function aggregate(rows){
+ let count=0;const sums=Array(8).fill(0),weights=Array(8).fill(0);
+ for(const r of rows){count+=r[1];for(let i=2;i<8;i++){
+  if(r[i]<0)continue;
+  const w=i===4&&r[3]>=0?Math.max(0,2*r[1]-r[3]):r[1];
+  sums[i]+=i<4?r[i]:r[i]*w;weights[i]+=w
+ }}
+ const percent=x=>(x*100).toFixed(2)+'%';
+ return [count,weights[2]?percent(1-sums[2]/weights[2]):'—',weights[3]?percent(sums[3]/(2*weights[3])):'—',...[4,5,6,7].map(i=>weights[i]?(sums[i]/weights[i]).toFixed(1):'—')]
+}
+function stats(rows){
+ const [count,available,loss,avg,jitter]=aggregate(rows);
+ $('summary').replaceChildren(tile('可用率',available,count+' 次采样','ok'),tile('丢包率',loss,'双外网合计'),tile('平均抖动',jitter,'毫秒 · 相邻最低延迟差'),tile('外网延迟',avg,'毫秒 · 成功探测'));
+ const groups=new Map();for(const r of rows){const day=stamp(r[0]).slice(0,10);if(!groups.has(day))groups.set(day,[]);groups.get(day).push(r)}
+ $('daily').replaceChildren(...[...groups].reverse().map(([day,list])=>{const tr=el('tr');for(const v of [day,...aggregate(list)])tr.append(el('td',v));return tr}))
+}
+const lines=[['外网','#45f4c3'],['抖动','#c2a3ff'],['网关','#74bdff'],['DNS','#ffb682']];
+for(const [name,color] of lines){const item=el('span','━ '+name);item.style.color=color;$('legend').append(item)}
+function plot(rows){
+ text('axis','');if(!rows.length)return text('trend','暂无数据');
+ const start=rows[0][0],end=rows.at(-1)[0],peak=rows.reduce((m,r)=>Math.max(m,...r.slice(4)),0);
+ if(!rows.some(r=>r.slice(4).some(v=>v>=0)))return text('trend','暂无成功探测数据');
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 180');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-label','外网、抖动、网关与 DNS 延迟趋势');svg.classList.add('chart');
+ lines.forEach(([,color],i)=>{
+  const path=document.createElementNS(svg.namespaceURI,'path');let d='',pen=false;
+  for(const r of rows){const v=r[i+4];if(v<0){pen=false;continue}
+   const x=end===start?500:3+994*(r[0]-start)/(end-start),y=175-170*v/Math.max(1,peak);
+   d+=(pen?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)+(pen?'':'h0.01');pen=true
+  }
+  for(const [k,v] of Object.entries({d,fill:'none',stroke:color,'stroke-width':2,'stroke-linecap':'round','vector-effect':'non-scaling-stroke'}))path.setAttribute(k,v);svg.append(path)
+ });
+ $('trend').replaceChildren(svg);for(const s of [stamp(start).slice(5,16),'峰值 '+peak+' ms',stamp(end).slice(5,16)])$('axis').append(el('small',s))
+}
+$('csv').onclick=()=>{
+ const c=session;if(!c?.rows?.length)return;
+ const csv=['Unix秒,样本数,双外网失败次数,丢包个数,外网平均ms,抖动ms,网关ms,DNSms',...c.rows.map(r=>r.join(','))].join('\r\n');
+ const a=el('a'),url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=`MiniBox-${c.days}d-${now()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+};
 for(const [cmd,name] of Object.entries({'led-on':'常亮','led-off':'关闭','led-heartbeat':'心跳','led-blink':'闪烁','beep-100':'100 ms','beep-500':'500 ms','beep-off':'停止'})){const b=document.createElement('button');b.dataset.cmd=cmd;b.textContent=name;b.onclick=()=>send(cmd);$(cmd.startsWith('led')?'led':'buzz').append(b)}
-function connect(key){$('enter').disabled=true;text('hint','正在连接设备…');refresh(session={key})}
-$('login').onsubmit=e=>{e.preventDefault();if(!session)connect($('code').value)};const saved=sessionStorage.getItem('box');if(saved)connect(saved);
+function connect(key){$('enter').disabled=true;text('hint','正在连接设备…');session={key,days:1,timers:[],jobs:new Map()};poll(session,'state')}
+$('login').onsubmit=e=>{e.preventDefault();if(!session)connect($('code').value)};
+try{const saved=sessionStorage.getItem('box');if(saved)connect(saved)}catch{}
 </script></body></html>

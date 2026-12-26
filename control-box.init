@@ -19,6 +19,9 @@ case "$1" in
 start)
     running && exit 0
     umask 077
+    if [ ! -d /opt/control-box/data ]; then
+        mkdir -m 700 /opt/control-box/data && chown 65534:65534 /opt/control-box/data || exit 1
+    fi
     "$app" </dev/null >/run/control-box.log 2>&1 &
     echo $! > "$pidfile"
     sleep 1

@@ -21,7 +21,6 @@
 #define BEEP "/sys/class/leds/beep/brightness"
 #define NET "/sys/class/net/eth0/"
 #define MAXLOG 32
-#define N 12
 #define CAP 8192
 #define HOME_DIR "/opt/control-box/"
 typedef unsigned long long Count;
@@ -108,6 +107,8 @@ static int control(const char *name,const char *peer){
     }
     record(name,peer);return 200;
 }
+#include "network.h"
+#define N 12
 static int valid(const char *s){
     if(!s || strlen(s)!=32)return 0;
     volatile unsigned diff=0;
@@ -126,10 +127,14 @@ static int route(char *req,const char *peer,const char **body){
     if(strncmp(path,"/api/",5))return 404;
     if(!valid(auth))return 401;
     if(!strcmp(verb,"GET") && !strcmp(path,"/api/state")){status();*body=state;return 200;}
+    if(!strcmp(verb,"GET") && !strcmp(path,"/api/network")){network_status();*body=reply;return 200;}
+    if(!strcmp(verb,"GET") && (!strcmp(path,"/api/history/1")||!strcmp(path,"/api/history/7")||!strcmp(path,"/api/history/30"))){
+        int rc=history(atoi(path+13));if(rc==200)*body=reply;return rc;
+    }
     if(strcmp(verb,"POST"))return 405;
-    return control(path+5,peer);
+    return network_action(path+5,peer);
 }
-struct client { char buf[CAP+1],peer[16],head[600]; const char *body; int size; size_t sent,hlen,len; long long until; };
+struct client { char buf[RESPONSE],peer[16],head[600]; const char *body; int size; size_t sent,hlen,len; long long until; };
 static struct client clients[N];
 static struct pollfd fds[N+2];
 static int serve(int i){
@@ -141,7 +146,7 @@ static int serve(int i){
         char *end=strstr(c->buf,"\r\n\r\n");if(!end)return c->size==CAP;
         *end=0;c->body="{}";
         int rc=route(c->buf,c->peer,&c->body);
-        if(c->body==state){if(strlen(state)>CAP)return 1;strcpy(c->buf,state);c->body=c->buf;}
+        if(c->body==state || c->body==reply){if(strlen(c->body)>=sizeof c->buf)return 1;strcpy(c->buf,c->body);c->body=c->buf;}
         c->len=strlen(c->body);
         c->hlen=snprintf(c->head,sizeof c->head,"HTTP/1.1 %d %s\r\nContent-Type: %s; charset=utf-8\r\nContent-Length: %zu\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n\r\n",rc,rc==200?"OK":"Error",c->body==page?"text/html":"application/json",c->len);
         p->events=POLLOUT;
@@ -171,7 +176,9 @@ int main(void){
     if(setsockopt(server,SOL_SOCKET,SO_BINDTODEVICE,"eth0",5)||bind(server,(void*)&addr,sizeof addr)||listen(server,N)){perror("eth0:8080");return 4;}
     light=open(LED "brightness",O_WRONLY);trigger=open(LED "trigger",O_WRONLY);buzzer=open(BEEP,O_WRONLY);keyboard=keyfd();
     if(light<0||trigger<0||buzzer<0||keyboard<0)return 5;
+    if(!open_network())return 8;
     if(setgroups(0,NULL)||setgid(65534)||setuid(65534)||prctl(PR_SET_NO_NEW_PRIVS,1,0,0,0))return 6;
+    if(!init_db())return 9;
     signal(SIGPIPE,SIG_IGN);signal(SIGINT,quit);signal(SIGTERM,quit);
     if(put(trigger,"heartbeat")||put(buzzer,"0"))return 7;
     record("start","local");
@@ -183,7 +190,9 @@ int main(void){
         if(pulse && t>=pulse && !put(buzzer,"0")){pulse=0;record("beep-auto-off","local");}
         if(mode==3 && t>=blink){lit=!lit;put(light,lit?"1":"0");blink=t+500;}
         if(t>=next){sample();next=t+1000;}
-        if(poll(fds,N+2,pulse?10:100)<0){if(errno==EINTR)continue;break;}
+        network_tick();
+        int wait=probe_wait();if(pulse && wait>10)wait=10;
+        if(poll(fds,N+2,wait)<0){if(errno==EINTR)continue;break;}
         if(fds[N+1].revents&POLLIN){
             struct input_event ev;
             while(read(keyboard,&ev,sizeof ev)==sizeof ev)if(ev.type==EV_KEY && ev.code==KEY_VOLUMEDOWN && ev.value!=2){
@@ -201,5 +210,5 @@ int main(void){
             inet_ntop(AF_INET,&a.sin_addr,clients[i].peer,sizeof clients[i].peer);
         }
     }
-    put(buzzer,"0");put(trigger,"heartbeat");return 0;
+    put(buzzer,"0");put(trigger,"heartbeat");flush_samples();sqlite3_close(db);return 0;
 }
