@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>i.MX6ULL MINI · 设备控制台</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--a:#45f4c3;--dim:#92abbb;--line:#253541}
+body{margin:0;background:radial-gradient(ellipse at 18% 0,#103235,transparent 52%),#080f16;color:#edf7ff;font:14px/1.6 system-ui,'Microsoft YaHei',sans-serif;min-height:100vh;font-variant-numeric:tabular-nums}
+main{width:min(1140px,93%);margin:auto;padding:26px 0 48px}
+header,.row,h2,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px;font-size:18px;font-weight:750;letter-spacing:.5px}
+i{background:var(--a);color:#06231d;border-radius:11px;width:40px;height:40px;display:grid;place-items:center;box-shadow:0 0 25px #45f4c326}
+section,form{background:linear-gradient(120deg,#14232eee,#0f1923);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 28px #0002;min-width:0}
+#gate{min-height:100svh;display:grid;place-items:center;padding:16px;background-image:linear-gradient(#78ffd405 1px,transparent 1px),linear-gradient(90deg,#78ffd405 1px,transparent 1px);background-size:42px 42px}
+form{width:min(400px,100%);padding:clamp(22px,6vw,38px);border-top:2px solid var(--a)}
+h1{font-size:27px;margin:32px 0 18px;letter-spacing:1px}h2{font-size:16px;margin:0 0 18px}small,label,footer,p{font-size:13px;color:var(--dim);font-weight:400}
+button,input{font:inherit;color:inherit;background:#1c2d3b;border:1px solid #304454;border-radius:10px;padding:10px 14px;transition:.18s}button{cursor:pointer;font-weight:600;flex:1;white-space:nowrap}button:hover,.active{color:var(--a);background:#163b38;border-color:#36bd9b}button:disabled{opacity:.55;cursor:wait}input{display:block;background:#09141d;margin:8px 0 19px;width:100%;padding:13px}input:focus{outline:1px solid var(--a)}form button{width:100%;background:var(--a);color:#06261e;padding:13px}form p{margin:15px 0 0;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+b{display:block;font-size:clamp(21px,3vw,32px);margin:4px 0;font-weight:600;letter-spacing:-.6px}em,.ok,#cpu,#rxRate{font-style:normal;color:var(--a)}#txRate{color:#74bdff}.warn{color:#ffb682}progress{display:block;width:100%;height:6px;border:0;margin:12px 0;background:#253744;border-radius:6px;overflow:hidden}progress::-webkit-progress-bar{background:#253744}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+svg.chart{width:100%;height:112px;display:block;margin:14px 0 6px;background:repeating-linear-gradient(to top,#263845 0 1px,transparent 1px 25%)}
+footer{margin-top:12px}.controls{display:flex;gap:7px;margin:14px 0}.controls button{padding:10px 4px}.rule{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+#events{max-height:300px;overflow:auto}article{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}article :last-child{text-align:right}article span{font-family:monospace;color:#bde9df}#notice{margin-bottom:12px}
+@media(max-width:780px){.grid{grid-template-columns:100%;gap:10px;margin-bottom:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:15px}main{padding-top:17px}.brand{font-size:15px;gap:7px}header button{padding:7px 10px}header .row{gap:6px}small,footer{font-size:12px}h1{margin:22px 0 12px;font-size:23px}}
+</style></head><body>
+<div id="gate"><form id="login"><div class="brand" id="logo"><i><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M1 15h6l4-10 6 18 4-12 2 4h4"/></svg></i>i.MX6ULL MINI</div><h1>登录设备控制台</h1><label>访问码<input required type="password" id="code" autocomplete="current-password" placeholder="请输入设备访问码"></label><button id="enter">连接设备 →</button><p id="hint" role="status">访问码仅保存在当前会话中</p></form></div>
+<main hidden id="panel"><header><div id="brand"></div><div class="row"><small id="status"></small><button id="exit">退出</button></div></header>
+<div class="row"><h1>设备概览</h1><small>运行时长　<em id="uptime"></em></small></div><div id="notice" role="status" class="warn"></div>
+<div class="grid stats"><section><small>CPU 使用率</small><b id="cpu"></b><small id="freq"></small></section><section><small>核心温度</small><b id="temp"></b><small>i.MX6ULL</small></section>
+<section><small>内存占用</small><b id="mem"></b><progress id="memBar"></progress><small id="memInfo"></small></section><section><small>磁盘占用</small><b id="disk"></b><progress id="diskBar"></progress><small id="diskInfo"></small></section></div>
+<div class="grid"><section><h2>网络流量<small id="speed"></small></h2><div class="row"><div>↓ 接收 <strong id="rxRate"></strong></div><div>↑ 发送 <strong id="txRate"></strong></div></div>
+<svg class="chart" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="收发速率趋势"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#45f4c3" stop-opacity=".25"/><stop offset="1" stop-color="#45f4c3" stop-opacity="0"/></linearGradient></defs><polygon id="area" fill="url(#fade)"/><g fill="none" stroke-width="2.5"><polyline id="down" stroke="#45f4c3"/><polyline id="up" stroke="#74bdff"/></g></svg>
+<footer>最近 31 个采样点 · 2 秒更新<small id="ip"></small></footer><footer class="rule"><span id="rx"></span><span id="tx"></span></footer></section>
+<section><h2>外设控制<small id="presses"></small></h2><div class="row">LED 指示灯<em id="light"></em></div><div class="controls" id="led"></div><div class="row">蜂鸣器<em id="beep"></em></div><div class="controls" id="buzz"></div><div class="row rule">板载按键<em id="key"></em></div></section></div>
+<section><h2>操作日志<small>最新在前</small></h2><article><small>启动后时间</small><small>事件</small><small>来源</small></article><div id="events"></div></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v;
+$('brand').append($('logo').cloneNode(true));$('brand').firstChild.removeAttribute('id');
+const duration=n=>[Math.floor(n/3600),Math.floor(n/60)%60,Math.floor(n%60)].map(v=>String(v).padStart(2,'0')).join(':');
+function bytes(n){let i=0;while(n>=1024&&i<5){n/=1024;i++}return +n.toFixed(2)+' '+['B','KiB','MiB','GiB','TiB','PiB'][i]}
+let session,series=[];
+function render(s){
+ for(const [k,u] of Object.entries({cpu:'%',freq:' MHz',temp:' °C',speed:' Mbps',ip:''}))text(k,s[k]+u);
+ text('uptime',duration(s.uptime));
+ for(const k of ['mem','disk']){const used=s[k+'Used'],total=s[k+'Total'],ratio=used/total||0;text(k,total?(ratio*100).toFixed(1)+'%':'—');$(k+'Bar').value=ratio;text(k+'Info',`${used} / ${total} MiB`)}
+ for(const k of ['rx','tx']){text(k+'Rate',bytes(s[k+'Rate'])+'/s');text(k,(k==='rx'?'累计接收 ':'累计发送 ')+bytes(s[k]))}
+ series.push([s.rxRate,s.txRate]);if(series.length>31)series.shift();const peak=Math.max(1,...series.flat()),x=600-20*(series.length-1);
+ ['down','up'].forEach((id,j)=>{const pts=series.map((v,i)=>`${x+i*20},${107-v[j]*102/peak}`).join(' ');$(id).setAttribute('points',pts);if(!j)$('area').setAttribute('points',`${x},110 ${pts} 600,110`)});
+ text('light',(s.light?'● 亮':'○ 灭')+' · '+s.led);text('beep',s.beep?'● 鸣响':'○ 静音');text('key',s.key?'已按下':'已松开');text('presses',`累计按键 ${s.presses} 次`);
+ for(const b of $('led').children)b.classList.toggle('active',b.dataset.cmd==='led-'+s.led);
+ $('events').replaceChildren(...s.logs.map(l=>{const row=document.createElement('article');for(const v of [duration(l.at),l.action,l.peer]){const cell=document.createElement('span');cell.textContent=v;row.append(cell)}return row}));if(!s.logs.length)text('events','暂无记录');
+}
+function logout(msg=''){clearInterval(session?.timer);session=null;sessionStorage.clear();series=[];$('panel').hidden=true;$('gate').hidden=false;$('code').value='';$('enter').disabled=false;text('hint',msg);text('notice','');$('code').focus()}
+$('exit').onclick=()=>logout();
+async function request(ctx,path){const r=await fetch('/api/'+path,{method:path==='state'?'GET':'POST',headers:{'X-Box-Key':ctx.key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});if(session!==ctx)return;if(r.status===401){logout('访问码无效或已失效，请重新登录');return}if(r.status!==200)throw Error();return path==='state'?r.json():true}
+async function refresh(ctx){if(ctx.loading||ctx.busy)return;ctx.loading=true;
+ try{const s=await request(ctx,'state');if(session!==ctx)return;render(s);if(!ctx.timer){sessionStorage.setItem('box',ctx.key);$('code').value='';$('gate').hidden=true;$('panel').hidden=false;ctx.timer=setInterval(()=>refresh(ctx),2000);lock(false)}text('status','● 在线');$('status').className='ok'}
+ catch{if(session!==ctx)return;if(!ctx.timer)return logout('连接失败，请检查设备和访问码');text('status','● 数据过期');$('status').className='warn'}
+ finally{ctx.loading=false;if(ctx.pending&&session===ctx){ctx.pending=false;refresh(ctx)}}}
+function lock(flag){document.querySelectorAll('.controls button').forEach(b=>b.disabled=flag)}
+async function send(cmd){const ctx=session;ctx.busy=true;lock(true);text('notice','');try{if(await request(ctx,cmd)){ctx.busy=false;if(ctx.loading)ctx.pending=true;else await refresh(ctx)}}catch{if(ctx===session)text('notice','操作未确认，请检查设备状态')}finally{if(ctx===session){ctx.busy=false;lock(false)}}}
+for(const [cmd,name] of Object.entries({'led-on':'常亮','led-off':'关闭','led-heartbeat':'心跳','led-blink':'闪烁','beep-100':'100 ms','beep-500':'500 ms','beep-off':'停止'})){const b=document.createElement('button');b.dataset.cmd=cmd;b.textContent=name;b.onclick=()=>send(cmd);$(cmd.startsWith('led')?'led':'buzz').append(b)}
+function connect(key){$('enter').disabled=true;text('hint','正在连接设备…');refresh(session={key})}
+$('login').onsubmit=e=>{e.preventDefault();if(!session)connect($('code').value)};const saved=sessionStorage.getItem('box');if(saved)connect(saved);
+</script></body></html>

@@ -1,0 +1,33 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides: control-box
+# Required-Start: $local_fs $network
+# Required-Stop: $local_fs $network
+# Default-Start: 5
+# Default-Stop: 0 1 6
+# Short-Description: i.MX6ULL LAN control panel
+### END INIT INFO
+app=/opt/control-box/control-box
+pidfile=/run/control-box.pid
+running() {
+    test -s "$pidfile" || return 1
+    read -r pid < "$pidfile"
+    case "$pid" in ''|*[!0-9]*) return 1;; esac
+    test "$(readlink /proc/$pid/exe)" = "$app" || { test "$(cat /proc/$pid/comm 2>/dev/null)" = control-box && test "$(tr -d '\000' < /proc/$pid/cmdline)" = "$app"; }
+}
+case "$1" in
+start)
+    running && exit 0
+    umask 077
+    "$app" </dev/null >/run/control-box.log 2>&1 &
+    echo $! > "$pidfile"
+    sleep 1
+    running || { cat /run/control-box.log; exit 1; };;
+stop)
+    if running; then kill -TERM "$pid" || exit 1; sleep 1; running && exit 1; fi
+    rm -f "$pidfile";;
+restart) "$0" stop && "$0" start;;
+status) running && echo "running $pid" || exit 1;;
+*) exit 2;;
+esac
+exit 0
